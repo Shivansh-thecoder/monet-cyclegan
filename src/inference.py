@@ -4,7 +4,6 @@ from PIL import Image
 
 from generator import build_generator
 
-
 IMG_SIZE = 256
 
 
@@ -34,7 +33,7 @@ def load_image(image_path):
 
 def save_image(image_tensor, output_path):
 
-    image_tensor = (image_tensor + 1) * 127.5
+    image_tensor = (image_tensor + 1.0) * 127.5
 
     image_tensor = tf.clip_by_value(
         image_tensor,
@@ -47,11 +46,34 @@ def save_image(image_tensor, output_path):
     Image.fromarray(image).save(output_path)
 
 
+def generate_image(
+    generator,
+    image_tensor,
+    output_path
+):
+
+    generated = generator(
+        image_tensor,
+        training=False
+    )
+
+    save_image(
+        generated[0],
+        output_path
+    )
+
+
 if __name__ == "__main__":
 
-    generator = build_generator()
-
     import glob
+    import os
+
+    os.makedirs(
+        "outputs",
+        exist_ok=True
+    )
+
+    generator = build_generator()
 
     image_path = glob.glob(
         "data/photo_jpg/*.jpg"
@@ -68,15 +90,9 @@ if __name__ == "__main__":
         axis=0
     )
 
-    generated = generator(
+    generate_image(
+        generator,
         image,
-        training=False
-    )
-
-    generated = generated[0]
-
-    save_image(
-        generated,
         "outputs/test_output.png"
     )
 

@@ -7,18 +7,21 @@ from data_loader import create_dataset
 from cyclegan import CycleGAN
 from checkpoints import create_checkpoint_manager
 
+from inference import generate_image
 
 # ======================
 # Configuration
 # ======================
 
-EPOCHS = 1
+EPOCHS = 5
 
 MONET_PATH = "data/monet_jpg/*.jpg"
 PHOTO_PATH = "data/photo_jpg/*.jpg"
 
-os.makedirs("outputs", exist_ok=True)
-
+os.makedirs(
+    "outputs",
+    exist_ok=True
+)
 
 # ======================
 # Datasets
@@ -38,8 +41,15 @@ dataset = tf.data.Dataset.zip(
     (photo_ds, monet_ds)
 )
 
-print("Datasets loaded successfully.")
+print(
+    "Datasets loaded successfully."
+)
 
+# Fixed image for visual tracking
+
+sample_photo = next(
+    iter(photo_ds.take(1))
+)
 
 # ======================
 # Model
@@ -48,6 +58,7 @@ print("Datasets loaded successfully.")
 cyclegan = CycleGAN()
 
 cyclegan.compile(
+
     gen_g_optimizer=tf.keras.optimizers.Adam(
         2e-4,
         beta_1=0.5
@@ -68,7 +79,6 @@ cyclegan.compile(
         beta_1=0.5
     )
 )
-
 
 # ======================
 # Checkpoints
@@ -94,7 +104,6 @@ else:
         "Initializing from scratch."
     )
 
-
 # ======================
 # Training Loop
 # ======================
@@ -102,7 +111,7 @@ else:
 for epoch in range(EPOCHS):
 
     print(
-        f"\nEpoch {epoch + 1}/{EPOCHS}"
+        f"\nEpoch {epoch+1}/{EPOCHS}"
     )
 
     epoch_start = time.time()
@@ -124,12 +133,22 @@ for epoch in range(EPOCHS):
 
     manager.save()
 
-    print(
-        f"Checkpoint saved for epoch {epoch + 1}"
+    generate_image(
+        cyclegan.generator_g,
+        sample_photo,
+        f"outputs/epoch_{epoch+1}.png"
     )
 
     print(
-        f"Epoch time: {time.time() - epoch_start:.2f} sec"
+        f"Checkpoint saved for epoch {epoch+1}"
+    )
+
+    print(
+        f"Sample image saved: outputs/epoch_{epoch+1}.png"
+    )
+
+    print(
+        f"Epoch time: {time.time()-epoch_start:.2f} sec"
     )
 
     print(
@@ -139,4 +158,12 @@ for epoch in range(EPOCHS):
         f"DY_loss={float(metrics['DY_loss']):.3f}"
     )
 
-print("\nTraining Complete.")
+generate_image(
+    cyclegan.generator_g,
+    sample_photo,
+    "outputs/final.png"
+)
+
+print(
+    "\nTraining Complete."
+)
