@@ -1,0 +1,83 @@
+import tensorflow as tf
+import numpy as np
+from PIL import Image
+
+from generator import build_generator
+
+
+IMG_SIZE = 256
+
+
+def load_image(image_path):
+
+    image = tf.io.read_file(image_path)
+
+    image = tf.image.decode_jpeg(
+        image,
+        channels=3
+    )
+
+    image = tf.image.resize(
+        image,
+        [IMG_SIZE, IMG_SIZE]
+    )
+
+    image = tf.cast(
+        image,
+        tf.float32
+    )
+
+    image = (image / 127.5) - 1
+
+    return image
+
+
+def save_image(image_tensor, output_path):
+
+    image_tensor = (image_tensor + 1) * 127.5
+
+    image_tensor = tf.clip_by_value(
+        image_tensor,
+        0,
+        255
+    )
+
+    image = image_tensor.numpy().astype(np.uint8)
+
+    Image.fromarray(image).save(output_path)
+
+
+if __name__ == "__main__":
+
+    generator = build_generator()
+
+    import glob
+
+    image_path = glob.glob(
+        "data/photo_jpg/*.jpg"
+    )[0]
+
+    print("Using:", image_path)
+
+    image = load_image(
+        image_path
+    )
+
+    image = tf.expand_dims(
+        image,
+        axis=0
+    )
+
+    generated = generator(
+        image,
+        training=False
+    )
+
+    generated = generated[0]
+
+    save_image(
+        generated,
+        "outputs/test_output.png"
+    )
+
+    print("Image saved.")

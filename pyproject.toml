@@ -1,0 +1,13 @@
+[project]
+name = "monet-style-transfer-using-cyclegan"
+version = "0.1.0"
+description = "CycleGAN implementation from scratch using TensorFlow for Monet style transfer"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.0",
+    "numpy>=2.5.0",
+    "pillow>=12.2.0",
+    "tensorflow>=2.21.0",
+    "tqdm>=4.68.3",
+]
