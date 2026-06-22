@@ -1,6 +1,7 @@
 import tensorflow as tf
 from tqdm import tqdm
 import os
+import time
 
 from data_loader import create_dataset
 from cyclegan import CycleGAN
@@ -11,7 +12,7 @@ from checkpoints import create_checkpoint_manager
 # Configuration
 # ======================
 
-EPOCHS = 5
+EPOCHS = 1
 
 MONET_PATH = "data/monet_jpg/*.jpg"
 PHOTO_PATH = "data/photo_jpg/*.jpg"
@@ -37,6 +38,8 @@ dataset = tf.data.Dataset.zip(
     (photo_ds, monet_ds)
 )
 
+print("Datasets loaded successfully.")
+
 
 # ======================
 # Model
@@ -45,7 +48,6 @@ dataset = tf.data.Dataset.zip(
 cyclegan = CycleGAN()
 
 cyclegan.compile(
-
     gen_g_optimizer=tf.keras.optimizers.Adam(
         2e-4,
         beta_1=0.5
@@ -100,8 +102,10 @@ else:
 for epoch in range(EPOCHS):
 
     print(
-        f"\nEpoch {epoch+1}/{EPOCHS}"
+        f"\nEpoch {epoch + 1}/{EPOCHS}"
     )
+
+    epoch_start = time.time()
 
     progress_bar = tqdm(dataset)
 
@@ -112,16 +116,27 @@ for epoch in range(EPOCHS):
         )
 
         progress_bar.set_postfix({
-            "G": float(metrics["G_loss"]),
-            "F": float(metrics["F_loss"]),
-            "DX": float(metrics["DX_loss"]),
-            "DY": float(metrics["DY_loss"])
+            "G": f"{float(metrics['G_loss']):.3f}",
+            "F": f"{float(metrics['F_loss']):.3f}",
+            "DX": f"{float(metrics['DX_loss']):.3f}",
+            "DY": f"{float(metrics['DY_loss']):.3f}"
         })
 
     manager.save()
 
     print(
-        f"Checkpoint saved for epoch {epoch+1}"
+        f"Checkpoint saved for epoch {epoch + 1}"
+    )
+
+    print(
+        f"Epoch time: {time.time() - epoch_start:.2f} sec"
+    )
+
+    print(
+        f"G_loss={float(metrics['G_loss']):.3f} | "
+        f"F_loss={float(metrics['F_loss']):.3f} | "
+        f"DX_loss={float(metrics['DX_loss']):.3f} | "
+        f"DY_loss={float(metrics['DY_loss']):.3f}"
     )
 
 print("\nTraining Complete.")
