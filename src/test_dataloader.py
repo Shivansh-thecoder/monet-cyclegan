@@ -1,4 +1,4 @@
-from data_loader import create_dataset
+from src.data_loader import create_dataset
 
 monet_ds = create_dataset(
     "data/monet_jpg/*.jpg"

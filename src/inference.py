@@ -2,7 +2,7 @@ import tensorflow as tf
 import numpy as np
 from PIL import Image
 
-from generator import build_generator
+from src.load_generator import load_generator
 
 IMG_SIZE = 256
 
@@ -73,7 +73,8 @@ if __name__ == "__main__":
         exist_ok=True
     )
 
-    generator = build_generator()
+    # Load trained generator from checkpoint
+    generator = load_generator()
 
     image_path = glob.glob(
         "data/photo_jpg/*.jpg"

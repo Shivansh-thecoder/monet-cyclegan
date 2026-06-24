@@ -1,9 +1,9 @@
 import tensorflow as tf
 
-from generator import build_generator
-from discriminator import build_discriminator
+from src.generator import build_generator
+from src.discriminator import build_discriminator
 
-from losses import (
+from src.losses import (
     generator_loss,
     discriminator_loss,
     cycle_consistency_loss,

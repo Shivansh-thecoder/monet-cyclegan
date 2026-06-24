@@ -4,10 +4,10 @@ import os
 import time
 import csv
 
-from data_loader import create_dataset
-from cyclegan import CycleGAN
-from checkpoints import create_checkpoint_manager
-from inference import generate_image
+from src.data_loader import create_dataset
+from src.cyclegan import CycleGAN
+from src.checkpoints import create_checkpoint_manager
+from src.inference import generate_image
 
 # ======================
 # Configuration

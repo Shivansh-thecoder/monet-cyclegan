@@ -1,7 +1,7 @@
 import tensorflow as tf
 from tensorflow.keras import layers
 
-from generator import InstanceNormalization
+from src.generator import InstanceNormalization
 
 def discriminator_block(filters, size, apply_norm=True):
 
